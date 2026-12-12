@@ -1,46 +1,231 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mur des idées</title>
-<style>
-body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; background: #f6f7fb; color: #222; }
-form { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-input { padding: .6rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
-#texte { flex: 1 1 300px; }
-button { padding: .6rem 1rem; border: 0; border-radius: 8px; background: #3b5bdb; color: #fff; font-size: 1rem; cursor: pointer; }
-.idee { background: #fff; border-radius: 10px; padding: .8rem 1rem; margin: .5rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; box-shadow: 0 1px 3px #0002; }
-.auteur { color: #888; font-size: .85rem; margin-top: .2rem; }
-.vote { background: #edf2ff; color: #3b5bdb; white-space: nowrap; }
-#statut { color: #888; font-size: .85rem; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mur des idées</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f6f7fb;
+            color: #222;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #texte {
+            flex: 1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .idee {
+            background: white;
+            padding: 15px;
+            margin-top: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px #ddd;
+        }
+
+        .auteur {
+            color: #777;
+            font-size: 13px;
+        }
+
+        #statut {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
 </head>
+
 <body>
-<h1>💡 Mur des idées</h1>
-<p>Proposez une idée et votez pour les meilleures. Tout s'affiche en direct chez tout le monde.</p>
 
-<form id="form">
-<input id="texte" placeholder="Votre idée…" minlength="3" maxlength="200" required>
-<input id="auteur" placeholder="Prénom (facultatif)" maxlength="40">
-<button>Publier</button>
-</form>
+    <h1>💡 Mur des idées</h1>
 
-<p id="statut">Connexion…</p>
-<div id="liste"></div>
+    <p>
+        Proposez une idée et votez pour les meilleures.
+        Tout le monde peut participer.
+    </p>
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+    <form id="form">
+        <input
+            id="texte"
+            placeholder="Votre idée..."
+            minlength="3"
+            maxlength="200"
+            required
+        >
 
-// ⬇️ À remplacer par les valeurs de VOTRE projet Supabase
-const SUPABASE_URL = 'https://mzxzuwlxjmqepfpdwaxr.supabase.co'
-const SUPABASE_KEY = 'sb_publishable_ihHRl_xdKZz-y6aOIaa_sA_cPOYta3P' // clé PUBLISHABLE uniquement, jamais la clé secrète
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
-const liste = document.getElementById('liste')
-const statut = document.getElementById('statut')
-  </script>
+        <input
+            id="auteur"
+            placeholder="Prénom (facultatif)"
+            maxlength="40"
+        >
+
+        <button type="submit">Publier</button>
+    </form>
+
+    <p id="statut">Connexion...</p>
+
+    <div id="liste"></div>
+
+    <script type="module">
+
+        import { createClient } from
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+        // Configuration Supabase
+
+        const SUPABASE_URL = 'COLLE_TON_URL_ICI';
+
+        const SUPABASE_KEY = 'COLLE_TA_CLE_PUBLISHABLE_ICI';
+
+        const supabase = createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        const liste = document.getElementById('liste');
+        const statut = document.getElementById('statut');
+        const form = document.getElementById('form');
+
+        // Lire et afficher les idées
+
+        async function chargerIdees() {
+
+            const { data, error } = await supabase
+                .from('idees')
+                .select('*')
+                .order('votes', { ascending: false });
+
+            if (error) {
+                statut.textContent = 'Erreur : ' + error.message;
+                return;
+            }
+
+            statut.textContent = '🟢 Connecté à Supabase';
+
+            liste.replaceChildren();
+
+            data.forEach(idee => {
+
+                const div = document.createElement('div');
+                div.className = 'idee';
+
+                const contenu = document.createElement('div');
+
+                const texte = document.createElement('strong');
+                texte.textContent = idee.texte;
+
+                const auteur = document.createElement('p');
+                auteur.className = 'auteur';
+                auteur.textContent = idee.auteur || 'Anonyme';
+
+                contenu.append(texte, auteur);
+
+                const bouton = document.createElement('button');
+                bouton.textContent = '👍 ' + idee.votes;
+
+                bouton.addEventListener('click', async () => {
+
+                    const { error } = await supabase.rpc(
+                        'voter',
+                        { idee_id: idee.id }
+                    );
+
+                    if (error) {
+                        alert(error.message);
+                    } else {
+                        chargerIdees();
+                    }
+                });
+
+                div.append(contenu, bouton);
+                liste.appendChild(div);
+            });
+        }
+
+        // Publier une nouvelle idée
+
+        form.addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+
+            const texte = document
+                .getElementById('texte').value.trim();
+
+            const auteur = document
+                .getElementById('auteur').value.trim();
+
+            if (texte.length < 3) {
+                alert('Veuillez saisir une idée valide.');
+                return;
+            }
+
+            const { error } = await supabase
+                .from('idees')
+                .insert({
+                    texte: texte,
+                    auteur: auteur || 'Anonyme',
+                    votes: 0
+                });
+
+            if (error) {
+                alert('Erreur : ' + error.message);
+                return;
+            }
+
+            form.reset();
+
+            chargerIdees();
+        });
+
+        // Charger les idées au démarrage
+
+        chargerIdees();
+
+        // Actualiser toutes les 3 secondes
+
+        setInterval(chargerIdees, 3000);
+
+    </script>
+
 </body>
 </html>
+
 
  
 
