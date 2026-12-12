@@ -33,8 +33,8 @@ button { padding: .6rem 1rem; border: 0; border-radius: 8px; background: #3b5bdb
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
 
 // ⬇️ À remplacer par les valeurs de VOTRE projet Supabase
-const SUPABASE_URL = 'https://mzxzuwlxjmqepfpdwaxr.supabase.co/rest/v1/'
-const SUPABASE_KEY = '150596Mbouda' // clé PUBLISHABLE uniquement, jamais la clé secrète
+const SUPABASE_URL = 'https://mzxzuwlxjmqepfpdwaxr.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_ihHRl_xdKZz-y6aOIaa_sA_cPOYta3P' // clé PUBLISHABLE uniquement, jamais la clé secrète
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
 const liste = document.getElementById('liste')
 const statut = document.getElementById('statut')
